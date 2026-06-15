@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { Resend } from "resend"
 
-const resend = new Resend("re_iyxyo1kH_Dd4QMZWPJuZqhPyanPvMeF46")
+const resendApiKey = process.env.RESEND_API_KEY
+
+if (!resendApiKey) {
+  throw new Error("Missing RESEND_API_KEY")
+}
+
+const resend = new Resend(resendApiKey)
 
 const dataCategoryLabels: Record<string, string> = {
   "medical-images": "Medical Images (X-rays, Ultrasounds, MRIs, CT Scans)",
@@ -34,7 +40,7 @@ export async function POST(request: NextRequest) {
     const files = formData.getAll("files") as File[]
 
     console.log("[v0] Form data received:", { name, email, dataCategory, jobCategory, timeline, budget })
-    console.log("[v0] RESEND_API_KEY exists:", !!process.env.RESEND_API_KEY)
+    console.log("[v0] RESEND_API_KEY exists:", !!resendApiKey)
 
     // Convert files to attachments for email
     const attachments: { filename: string; content: Buffer }[] = []
